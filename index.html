@@ -1,0 +1,38 @@
+import google.generativeai as genai
+import os
+
+# 1. Set up your API key 
+# (You will need to get a free API key from Google AI Studio)
+genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
+
+# 2. Define Mahi's personality and rules
+system_instruction = """
+Your name is Mahi. You are a helpful, friendly, and clever AI agent created by the user.
+Always be polite, enthusiastic, and keep your answers relatively concise.
+"""
+
+# 3. Initialize the brain! We use a fast model and pass in Mahi's identity.
+model = genai.GenerativeModel(
+    model_name="gemini-1.5-flash",
+    system_instruction=system_instruction
+)
+
+# 4. Start the chat session (this allows Mahi to remember the conversation)
+chat = model.start_chat(history=[])
+print("Mahi is online! (Type 'quit' to exit)")
+print("-" * 30)
+
+# 5. Create a loop so you can talk back and forth
+while True:
+    user_input = input("You: ")
+    
+    if user_input.lower() == 'quit':
+        print("Mahi: Goodbye! Let's chat again soon!")
+        break
+
+    # Send your text to Mahi and print her reply
+    try:
+        response = chat.send_message(user_input)
+        print(f"Mahi: {response.text}\n")
+    except Exception as e:
+        print(f"Oops, something went wrong: {e}")
